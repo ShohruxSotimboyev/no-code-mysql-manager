@@ -1,0 +1,11 @@
+[
+  {
+    "id": "admin-default",
+    "fullName": "Tizim administratori",
+    "username": "admin",
+    "passwordHash": "$2a$10$L2/zaIXhpDexcpRY1xxaQ.5ubjPG1fZiInTAHavZSnaf9wanLeyBW",
+    "role": "superadmin",
+    "createdAt": "2026-12-15T16:03:21.554Z",
+    "isPrimary": true
+  }
+]
