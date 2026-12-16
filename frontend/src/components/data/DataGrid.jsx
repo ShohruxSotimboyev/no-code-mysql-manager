@@ -1,9 +1,12 @@
-﻿import { useEffect, useState, useMemo } from 'react';
+﻿import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, RefreshCw, Search, Pencil, Trash2, Save, X, ChevronLeft, ChevronRight, Database, Table2, KeyRound } from 'lucide-react';
 import api from '../../services/api';
 import ConfirmActionModal from './ConfirmActionModal';
 import InsertRowModal from './InsertRowModal';
 import { useToast } from '../../context/ToastContext';
+import { item, stagger, tapScale } from '../ui/animations';
+import { SkeletonRows } from '../ui/Skeleton';
 
 export default function DataGrid({ db, table, onBack }) {
   const { showToast } = useToast();
@@ -154,18 +157,18 @@ export default function DataGrid({ db, table, onBack }) {
           </div>
         </div>
         <div className="flex gap-3 flex-wrap">
-          <button onClick={load} className="neo-btn px-4 py-2.5 flex items-center gap-2" style={{color:'var(--muted)'}}>
+          <motion.button whileTap={tapScale} onClick={load} className="neo-btn px-4 py-2.5 flex items-center gap-2" style={{color:'var(--muted)'}}>
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Yangilash
-          </button>
-          <button onClick={() => setShowInsert(true)} className="neo-btn neo-btn-primary px-4 py-2.5 flex items-center gap-2">
+          </motion.button>
+          <motion.button whileTap={tapScale} onClick={() => setShowInsert(true)} className="neo-btn neo-btn-primary px-4 py-2.5 flex items-center gap-2">
             <Plus size={18} /> Yangi qator qo'shish
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {error && <div className="p-4 rounded-xl text-[#e74c3c]" style={{background:'rgba(231,76,60,0.1)'}}>{error}</div>}
+      {error && <div className="p-4 rounded-xl text-sm" style={{color:'var(--danger)', background:'rgba(231,76,60,0.1)'}}>{error}</div>}
       {!primaryKey && !loading && columns.length > 0 && (
-        <div className="p-4 rounded-xl bg-[#fff8e6] text-[#8a6d1d] text-sm">
+        <div className="p-4 rounded-xl text-sm glass-panel" style={{ color: '#f39c12' }}>
           Diqqat: bu jadvalda PRIMARY KEY topilmadi. Tahrirlash va o'chirish uchun PRIMARY KEY kerak.
         </div>
       )}
@@ -173,9 +176,9 @@ export default function DataGrid({ db, table, onBack }) {
       <div className="neo-card p-4 md:p-5">
         <div className="flex items-center gap-3 mb-4 flex-wrap">
           <form onSubmit={onSearch} className="flex gap-2 flex-1 min-w-[260px] max-w-xl">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2" style={{color:'var(--muted)'}} />
-              <input className="neo-input pl-11" placeholder="Barcha ustunlar bo'yicha qidirish..." value={searchInput} onChange={e => setSearchInput(e.target.value)} />
+            <div className="relative flex items-center flex-1">
+              <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 z-10" />
+              <input className="neo-input pl-11 pr-4" placeholder="Barcha ustunlar bo'yicha qidirish..." value={searchInput} onChange={e => setSearchInput(e.target.value)} />
             </div>
             <button type="submit" className="neo-btn px-4 py-2.5  font-medium">Qidirish</button>
             {search && <button type="button" onClick={() => { setSearch(''); setSearchInput(''); setPage(1); }} className="neo-btn px-3 py-2.5 ">Tozalash</button>}
@@ -184,14 +187,14 @@ export default function DataGrid({ db, table, onBack }) {
         </div>
 
         <div className="overflow-auto scrollbar-thin rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
-          <table className="w-full text-sm min-w-[700px] table-grid">
+          <table className="w-full text-sm min-w-[700px] lg:min-w-0 table-grid">
             <thead>
               <tr className="text-left border-b" style={{color:'var(--muted)', borderColor:'var(--border)'}}>
-                <th className="px-4 py-3 font-semibold w-28">Amallar</th>
+                <th className="px-4 py-3 font-semibold w-28 sticky-first-col">Amallar</th>
                 {columns.map(col => (
                   <th key={col.Field} className="px-4 py-3 font-semibold cursor-pointer select-none hover:" onClick={() => toggleSort(col.Field)}>
                     <div className="flex items-center gap-1.5">
-                      {col.Key === 'PRI' && <KeyRound size={13} className="text-[#f39c12]" />}
+                      {col.Key === 'PRI' && <KeyRound size={13} style={{ color: '#f39c12' }} />}
                       <span>{col.Field}</span>
                       {sortBy === col.Field && <span className="">{sortDir === 'asc' ? '▲' : '▼'}</span>}
                     </div>
@@ -200,8 +203,8 @@ export default function DataGrid({ db, table, onBack }) {
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {loading && <tr><td colSpan={columns.length + 1} className="px-4 py-12 text-center ">Yuklanmoqda...</td></tr>}
+            <motion.tbody variants={stagger} initial="hidden" animate="show">
+              {loading && <tr><td colSpan={Math.max(columns.length + 1, 2)}><SkeletonRows rows={6} columns={Math.max(columns.length + 1, 2)} /></td></tr>}
               {!loading && rows.length === 0 && (
                 <tr><td colSpan={columns.length + 1} className="px-4 py-12 text-center ">Ma'lumot topilmadi</td></tr>
               )}
@@ -209,8 +212,9 @@ export default function DataGrid({ db, table, onBack }) {
                 const pkVal = primaryKey ? row[primaryKey] : idx;
                 const isEditing = editing && primaryKey && editing.pkValue === row[primaryKey];
                 return (
-                  <tr key={String(pkVal) + '-' + idx} className={`border-b  last:border-0 ${isEditing ? 'bg-[#e8eef8]' : 'hover:opacity-90'}`}>
-                    <td className="px-3 py-2">
+                  <motion.tr key={String(pkVal) + '-' + idx} variants={item}
+                    className="border-b last:border-0 hover:glow-accent" style={{ borderColor: 'var(--border)', background: isEditing ? 'var(--gradient)' : 'transparent' }}>
+                    <td className="px-3 py-2 sticky-first-col">
                       {isEditing ? (
                         <div className="flex items-center gap-1">
                           <button onClick={requestSave} className="neo-btn p-2 text-[#27ae60]" title="Saqlash"><Save size={15} /></button>
@@ -244,10 +248,10 @@ export default function DataGrid({ db, table, onBack }) {
                         </td>
                       );
                     })}
-                  </tr>
+                  </motion.tr>
                 );
               })}
-            </tbody>
+            </motion.tbody>
           </table>
         </div>
 

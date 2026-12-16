@@ -1,9 +1,12 @@
 ﻿import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, Database, Trash2, FolderOpen, RefreshCw, Search } from 'lucide-react';
 import api from '../../services/api';
 import CreateDatabaseModal from './CreateDatabaseModal';
 import ConfirmActionModal from '../data/ConfirmActionModal';
 import { useToast } from '../../context/ToastContext';
+import { MotionGroup, tapScale } from '../ui/animations';
+import { SkeletonCards } from '../ui/Skeleton';
 
 export default function DatabaseList({ onOpen }) {
   const { showToast } = useToast();
@@ -57,12 +60,12 @@ export default function DatabaseList({ onOpen }) {
           <p className="mt-1" style={{color:'var(--muted)'}}>Barcha bazalarni ko'ring, yarating yoki o'chiring</p>
         </div>
         <div className="flex gap-3">
-          <button onClick={load} className="neo-btn px-4 py-2.5 flex items-center gap-2" style={{color:'var(--muted)'}}>
+          <motion.button whileTap={tapScale} onClick={load} className="neo-btn px-4 py-2.5 flex items-center gap-2" style={{color:'var(--muted)'}}>
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Yangilash
-          </button>
-          <button onClick={() => setShowCreate(true)} className="neo-btn neo-btn-primary px-4 py-2.5 flex items-center gap-2">
+          </motion.button>
+          <motion.button whileTap={tapScale} onClick={() => setShowCreate(true)} className="neo-btn neo-btn-primary px-4 py-2.5 flex items-center gap-2">
             <Plus size={18} /> Yangi baza yaratish
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -70,15 +73,15 @@ export default function DatabaseList({ onOpen }) {
 
       <div className="neo-card p-4 md:p-5">
         <div className="flex items-center gap-3 mb-5">
-          <div className="relative flex-1 max-w-md">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2" style={{color:'var(--muted)'}} />
-            <input className="neo-input pl-11" placeholder="Baza nomini qidirish..." value={search} onChange={e => setSearch(e.target.value)} />
+          <div className="relative flex items-center flex-1 max-w-md">
+            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 z-10" />
+            <input className="neo-input pl-11 pr-4" placeholder="Baza nomini qidirish..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <div className="text-sm ml-auto" style={{color:'var(--muted)'}}>{filtered.length} ta baza</div>
         </div>
 
         {loading ? (
-          <div className="py-16 text-center" style={{color:'var(--muted)'}}>Yuklanmoqda...</div>
+          <SkeletonCards count={3} />
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
             <Database size={48} className="mx-auto mb-4" style={{color:'var(--muted)'}} />
@@ -86,9 +89,11 @@ export default function DatabaseList({ onOpen }) {
             <p className="text-sm mt-1" style={{color:'var(--muted)'}}>Yangi baza yaratish uchun yuqoridagi tugmani bosing</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <MotionGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
             {filtered.map((db) => (
-              <div key={db.name} className="neo-card p-5 group hover:translate-y-[-2px] transition-transform">
+              <motion.div key={db.name} variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
+                whileHover={{ y: -5, scale: 1.01 }} whileTap={tapScale}
+                className="neo-card p-5 group hover:glow-accent">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
@@ -106,14 +111,14 @@ export default function DatabaseList({ onOpen }) {
                     className="neo-btn neo-btn-primary flex-1 py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
                     <FolderOpen size={16} /> Ochish
                   </button>
-                  <button onClick={() => setToDelete(db)} title="O'chirish"
-                    className="neo-btn p-2.5 text-[#e74c3c] hover:text-[#e74c3c]">
+                  <motion.button whileTap={tapScale} onClick={() => setToDelete(db)} title="O'chirish"
+                    className="neo-btn p-2.5" style={{ color: 'var(--danger)' }}>
                     <Trash2 size={18} />
-                  </button>
+                  </motion.button>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </MotionGroup>
         )}
       </div>
 

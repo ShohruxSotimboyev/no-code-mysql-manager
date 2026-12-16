@@ -3,6 +3,7 @@ const { getDbPool, getPool } = require('../db');
 const { asyncHandler, assertIdentifier, quoteId, buildColumnDef } = require('../utils/sql');
 const { addLog } = require('../utils/activityLog');
 const { requireSuperAdmin } = require('../middleware/auth');
+const { pickBaseTables } = require('../utils/dump');
 
 const router = express.Router({ mergeParams: true });
 
@@ -18,22 +19,25 @@ async function withDb(req, res, fn) {
 
 router.get('/', asyncHandler(async (req, res) => {
   await withDb(req, res, async (pool, db) => {
-    const [tables] = await pool.query('SHOW TABLES');
-    const key = `Tables_in_${db}`;
-    const names = tables.map(r => r[key] || Object.values(r)[0]);
+    const [tableRows] = await pool.query('SHOW FULL TABLES');
+    const names = pickBaseTables(tableRows);
     const result = [];
     for (const name of names) {
-      const [countRows] = await pool.query(`SELECT COUNT(*) AS cnt FROM ${quoteId(name)}`);
-      const [meta] = await pool.query(
-        `SELECT ENGINE, TABLE_ROWS, TABLE_COLLATION FROM information_schema.tables WHERE table_schema=? AND table_name=?`,
-        [db, name]
-      );
-      result.push({
-        name,
-        rowCount: Number(countRows[0].cnt || 0),
-        engine: meta[0]?.ENGINE || '-',
-        collation: meta[0]?.TABLE_COLLATION || '-',
-      });
+      try {
+        const [countRows] = await pool.query(`SELECT COUNT(*) AS cnt FROM ${quoteId(name)}`);
+        const [meta] = await pool.query(
+          `SELECT ENGINE, TABLE_ROWS, TABLE_COLLATION FROM information_schema.tables WHERE table_schema=? AND table_name=?`,
+          [db, name]
+        );
+        result.push({
+          name,
+          rowCount: Number(countRows[0].cnt || 0),
+          engine: meta[0]?.ENGINE || '-',
+          collation: meta[0]?.TABLE_COLLATION || '-',
+        });
+      } catch {
+        result.push({ name, rowCount: 0, engine: '-', collation: '-' });
+      }
     }
     res.json(result);
   });
@@ -41,23 +45,26 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.get('/overview', asyncHandler(async (req, res) => {
   await withDb(req, res, async (pool, db) => {
-    const [tables] = await pool.query('SHOW TABLES');
-    const key = `Tables_in_${db}`;
-    const names = tables.map(r => r[key] || Object.values(r)[0]);
+    const [tableRows] = await pool.query('SHOW FULL TABLES');
+    const names = pickBaseTables(tableRows);
     const result = [];
     for (const name of names) {
-      const [countRows] = await pool.query(`SELECT COUNT(*) AS cnt FROM ${quoteId(name)}`);
-      const [meta] = await pool.query(
-        `SELECT ENGINE, TABLE_ROWS, TABLE_COLLATION, ROUND((DATA_LENGTH + INDEX_LENGTH)/1024/1024, 2) as sizeMb FROM information_schema.tables WHERE table_schema=? AND table_name=?`,
-        [db, name]
-      );
-      result.push({
-        name,
-        rowCount: Number(countRows[0].cnt || 0),
-        engine: meta[0]?.ENGINE || '-',
-        collation: meta[0]?.TABLE_COLLATION || '-',
-        sizeMb: Number(meta[0]?.sizeMb || 0),
-      });
+      try {
+        const [countRows] = await pool.query(`SELECT COUNT(*) AS cnt FROM ${quoteId(name)}`);
+        const [meta] = await pool.query(
+          `SELECT ENGINE, TABLE_ROWS, TABLE_COLLATION, ROUND((DATA_LENGTH + INDEX_LENGTH)/1024/1024, 2) as sizeMb FROM information_schema.tables WHERE table_schema=? AND table_name=?`,
+          [db, name]
+        );
+        result.push({
+          name,
+          rowCount: Number(countRows[0].cnt || 0),
+          engine: meta[0]?.ENGINE || '-',
+          collation: meta[0]?.TABLE_COLLATION || '-',
+          sizeMb: Number(meta[0]?.sizeMb || 0),
+        });
+      } catch {
+        result.push({ name, rowCount: 0, engine: '-', collation: '-', sizeMb: 0 });
+      }
     }
     res.json(result);
   });

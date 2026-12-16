@@ -11,15 +11,18 @@ export default function Navbar({ user, onToggleSidebar, selectedDb, selectedTabl
     data: "Ma'lumotlar",
     query: "Kodsiz MySQL konstruktor",
     diagram: "ER-Diagramma",
+    sql: "SQL Konsol",
+    views: "Virtual jadvallar (View)",
+    transfer: "Eksport / Import",
   };
   const roleLabel = user?.role === 'operator' ? 'Operator' : 'Super Admin';
   return (
-    <header className="px-4 md:px-6 py-4 flex items-center justify-between gap-4 sticky top-0 z-20"
-      style={{ background: 'var(--bg)', boxShadow: '0 4px 14px var(--shadow-1)' }}>
+    <header className="px-4 md:px-6 py-4 flex items-center justify-between gap-4 sticky top-0 z-20 transition-colors duration-500 ease-in-out"
+      style={{ background: 'var(--bg)', boxShadow: '0 4px 14px var(--shadow-1)', borderBottom: '1px solid var(--border)' }}>
       <div className="flex items-center gap-3 min-w-0">
-        <button onClick={onToggleSidebar} className="neo-btn p-2.5 shrink-0" style={{ color: 'var(--muted)' }} aria-label="Menyu">
+        <motion.button whileTap={{ scale: 0.92 }} onClick={onToggleSidebar} className="neo-btn p-2.5 shrink-0" style={{ color: 'var(--muted)' }} aria-label="Menyu">
           <Menu size={20} />
-        </button>
+        </motion.button>
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm flex-wrap" style={{ color: 'var(--muted)' }}>
             <button onClick={() => onNavigate('dashboard')} className="hover:opacity-80" style={{ color: 'var(--muted)' }}>Bosh sahifa</button>
@@ -42,14 +45,17 @@ export default function Navbar({ user, onToggleSidebar, selectedDb, selectedTabl
         </div>
       </div>
       <div className="flex items-center gap-3 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl glass-panel text-xs" style={{ color: 'var(--muted)' }}>
+          <span className="status-dot" /> Tizim faol
+        </div>
         <motion.button
           whileTap={{ scale: 0.9, rotate: 20 }}
           onClick={toggleTheme}
           className="neo-btn p-2.5 relative overflow-hidden"
           title={isDark ? "Yorug' rejimga o'tish" : "Qorong'u rejimga o'tish"}
-          style={{ color: isDark ? '#fbbf24' : '#4a7cf7' }}
+          style={{ color: isDark ? '#fbbf24' : 'var(--accent)' }}
         >
-          <motion.div initial={false} animate={{ rotate: isDark ? 180 : 0, scale: 1 }} transition={{ type: 'spring', stiffness: 250, damping: 18 }}>
+          <motion.div initial={false} animate={{ rotate: isDark ? 180 : 0, scale: isDark ? 1.12 : 1 }} transition={{ type: 'spring', stiffness: 320, damping: 28 }}>
             {isDark ? <Sun size={20} /> : <Moon size={20} />}
           </motion.div>
         </motion.button>

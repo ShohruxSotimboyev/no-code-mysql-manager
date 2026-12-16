@@ -2,6 +2,7 @@
 const { getDbPool, getPool } = require('../db');
 const { asyncHandler, assertIdentifier, quoteId } = require('../utils/sql');
 const { addLog } = require('../utils/activityLog');
+const { pickBaseTables } = require('../utils/dump');
 
 const router = express.Router({ mergeParams: true });
 
@@ -100,13 +101,16 @@ function buildWhere(filters, params) {
 
 router.get('/schema', asyncHandler(async (req, res) => {
   await withDb(req, res, async (pool, db) => {
-    const [tables] = await pool.query('SHOW TABLES');
-    const key = `Tables_in_${db}`;
-    const names = tables.map(r => r[key] || Object.values(r)[0]);
+    const [tableRows] = await pool.query('SHOW FULL TABLES');
+    const names = pickBaseTables(tableRows);
     const schema = {};
     for (const t of names) {
-      const [cols] = await pool.query(`SHOW FULL COLUMNS FROM ${quoteId(t)}`);
-      schema[t] = cols.map(c => ({ name: c.Field, type: c.Type, key: c.Key, nullable: c.Null === 'YES', extra: c.Extra }));
+      try {
+        const [cols] = await pool.query(`SHOW FULL COLUMNS FROM ${quoteId(t)}`);
+        schema[t] = cols.map(c => ({ name: c.Field, type: c.Type, key: c.Key, nullable: c.Null === 'YES', extra: c.Extra }));
+      } catch {
+        schema[t] = [];
+      }
     }
     res.json({ tables: names, schema });
   });
@@ -202,13 +206,16 @@ router.post('/routines/test', asyncHandler(async (req, res) => {
 
 router.get('/erd', asyncHandler(async (req, res) => {
   await withDb(req, res, async (pool, db) => {
-    const [tables] = await pool.query('SHOW TABLES');
-    const key = `Tables_in_${db}`;
-    const names = tables.map(r => r[key] || Object.values(r)[0]);
+    const [tableRows] = await pool.query('SHOW FULL TABLES');
+    const names = pickBaseTables(tableRows);
     const tableData = [];
     for (const t of names) {
-      const [cols] = await pool.query(`SHOW FULL COLUMNS FROM ${quoteId(t)}`);
-      tableData.push({ name: t, columns: cols.map(c => ({ name: c.Field, type: c.Type, key: c.Key, nullable: c.Null === 'YES', extra: c.Extra })) });
+      try {
+        const [cols] = await pool.query(`SHOW FULL COLUMNS FROM ${quoteId(t)}`);
+        tableData.push({ name: t, columns: cols.map(c => ({ name: c.Field, type: c.Type, key: c.Key, nullable: c.Null === 'YES', extra: c.Extra })) });
+      } catch {
+        tableData.push({ name: t, columns: [] });
+      }
     }
     const [rels] = await pool.query(
       `SELECT TABLE_NAME as tableName, COLUMN_NAME as columnName, REFERENCED_TABLE_NAME as refTable, REFERENCED_COLUMN_NAME as refColumn

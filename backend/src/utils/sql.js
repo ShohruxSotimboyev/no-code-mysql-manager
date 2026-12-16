@@ -37,9 +37,6 @@ function buildColumnDef(col) {
     const s = Math.floor(Number(col.scale || 2));
     if (p <= 0 || p > 65 || s < 0 || s > 30 || s > p) throw Object.assign(new Error('DECIMAL parametrlari noto\'g\'ri'), {status:400});
     def += `(${p},${s})`;
-  } else if (type === 'INT' && col.length) {
-    const len = Math.floor(Number(col.length));
-    if (len > 0 && len <= 255) def += `(${len})`;
   }
   if (col.unsigned && type === 'INT') def += ' UNSIGNED';
   if (col.notNull) def += ' NOT NULL';

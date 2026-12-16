@@ -14,7 +14,7 @@ function authMiddleware(req, res, next) {
 }
 
 function requireSuperAdmin(req, res, next) {
-  if (req.user?.role === 'operator') {
+  if (req.user?.role !== 'superadmin') {
     return res.status(403).json({ message: "Bu amal uchun ruxsat yo'q (faqat Super Admin)" });
   }
   next();

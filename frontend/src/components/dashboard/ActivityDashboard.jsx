@@ -1,23 +1,26 @@
 ﻿import { useEffect, useState, useMemo } from 'react';
-import { Database, Table2, Activity, RefreshCw, ArrowRight, Clock, FunctionSquare, X, FolderOpen, BarChart3, Eye, Filter } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Database, Table2, Activity, RefreshCw, ArrowRight, Clock, FunctionSquare, FolderOpen, Eye, Filter } from 'lucide-react';
+import { motion } from 'framer-motion';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import DashboardChart from './DashboardChart';
+import { MotionGroup, MotionItem, item, stagger } from '../ui/animations';
+import { SkeletonCards, SkeletonRows } from '../ui/Skeleton';
+import ModalShell from '../ui/ModalShell';
 
 function StatCard({ icon: Icon, label, value, color, onClick, hint }) {
   return (
-    <motion.button whileHover={{ y: -4, scale: 1.01 }} whileTap={{ scale: 0.99 }} onClick={onClick}
-      className="neo-card p-5 flex items-center gap-4 text-left w-full cursor-pointer group">
-      <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-        style={{ background: 'var(--panel)', boxShadow: 'inset 4px 4px 8px var(--inset-1), inset -4px -4px 8px var(--inset-2)' }}>
-        <Icon size={26} style={{ color }} />
+    <MotionItem as="button" onClick={onClick}
+      className="neo-card p-4 sm:p-5 flex items-center gap-4 text-left w-full cursor-pointer group hover:glow-accent">
+      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 neo-inset gradient-panel">
+        <Icon size={24} style={{ color }} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-sm" style={{ color: 'var(--muted)' }}>{label}</div>
-        <div className="text-2xl font-bold" style={{ color: 'var(--text)' }}>{value ?? '—'}</div>
-        <div className="text-xs mt-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--accent)' }}>{hint || "Batafsil ko'rish →"}</div>
+        <div className="text-xs sm:text-sm" style={{ color: 'var(--muted)' }}>{label}</div>
+        <div className="text-xl sm:text-2xl font-bold" style={{ color: 'var(--text)' }}>{value ?? '—'}</div>
+        <div className="text-[11px] mt-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--accent)' }}>{hint || "Batafsil ko'rish →"}</div>
       </div>
-    </motion.button>
+    </MotionItem>
   );
 }
 
@@ -35,29 +38,6 @@ const actionColors = {
   CREATE_ADMIN: '#10b981', DELETE_ADMIN: '#ef4444', CHANGE_PASSWORD: '#6366f1',
 };
 
-function ModalShell({ open, title, subtitle, onClose, children, wide }) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#0f172a]/40 backdrop-blur-[2px]" onClick={onClose} />
-          <motion.div initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-            className={`relative w-full ${wide ? 'max-w-6xl' : 'max-w-3xl'} max-h-[90vh] overflow-hidden neo-surface flex flex-col`}>
-            <div className="p-5 border-b flex items-start justify-between gap-4" style={{ borderColor: 'var(--border)' }}>
-              <div>
-                <h3 className="text-xl font-bold" style={{ color: 'var(--text)' }}>{title}</h3>
-                {subtitle && <p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{subtitle}</p>}
-              </div>
-              <button onClick={onClose} className="p-1 hover:opacity-80" style={{ color: 'var(--muted)' }}><X size={22} /></button>
-            </div>
-            <div className="flex-1 overflow-auto p-5">{children}</div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
-}
 
 export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenDb, onOpenTable }) {
   const { showToast } = useToast();
@@ -211,12 +191,16 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
 
       {error && <div className="p-4 rounded-xl" style={{ background: 'rgba(231,76,60,0.1)', color: '#e74c3c' }}>{error}</div>}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        <StatCard icon={Database} label="Jami ma'lumotlar bazalari" value={stats?.totalDatabases} color="#4a7cf7" onClick={openDbDetails} />
-        <StatCard icon={Table2} label="Jami jadvallar" value={stats?.totalTables} color="#27ae60" onClick={openTablesModal} hint="Tanlangan bazadagi jadvallar →" />
-        <StatCard icon={Activity} label="Bugungi harakatlar" value={stats?.totalActionsToday} color="#f39c12" onClick={() => setShowLogsModal(true)} hint="Harakatlar tahlili →" />
-        <StatCard icon={FunctionSquare} label="SQL funksiyalar" value={fnDb ? fnCount : '—'} color="#8b5cf6" onClick={openFnModal} hint="Funksiyalarni boshqarish →" />
-      </div>
+      {loading ? <SkeletonCards /> : (
+        <MotionGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <StatCard icon={Database} label="Jami ma'lumotlar bazalari" value={stats?.totalDatabases} color="#4a7cf7" onClick={openDbDetails} />
+          <StatCard icon={Table2} label="Jami jadvallar" value={stats?.totalTables} color="#27ae60" onClick={openTablesModal} hint="Tanlangan bazadagi jadvallar →" />
+          <StatCard icon={Activity} label="Bugungi harakatlar" value={stats?.totalActionsToday} color="#f39c12" onClick={() => setShowLogsModal(true)} hint="Harakatlar tahlili →" />
+          <StatCard icon={FunctionSquare} label="SQL funksiyalar" value={fnDb ? fnCount : '—'} color="#8b5cf6" onClick={openFnModal} hint="Funksiyalarni boshqarish →" />
+        </MotionGroup>
+      )}
+
+      <DashboardChart selectedDb={selectedDb} />
 
       <div className="neo-card p-5 md:p-6">
         <div className="flex items-center gap-3 mb-5">
@@ -230,10 +214,10 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
         </div>
 
         <div className="overflow-auto scrollbar-thin rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
-          <table className="w-full text-sm min-w-[900px]">
+          <table className="w-full text-sm min-w-[900px] lg:min-w-0">
             <thead>
               <tr className="text-left border-b" style={{ color: 'var(--muted)', borderColor: 'var(--border)' }}>
-                <th className="px-4 py-3 font-semibold">Vaqt</th>
+                <th className="px-4 py-3 font-semibold sticky-first-col">Vaqt</th>
                 <th className="px-4 py-3 font-semibold">Foydalanuvchi</th>
                 <th className="px-4 py-3 font-semibold">Amal turi</th>
                 <th className="px-4 py-3 font-semibold">Baza</th>
@@ -241,12 +225,12 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
                 <th className="px-4 py-3 font-semibold">Tafsilot</th>
               </tr>
             </thead>
-            <tbody>
-              {loading && <tr><td colSpan={6} className="px-4 py-10 text-center" style={{ color: 'var(--muted)' }}>Yuklanmoqda...</td></tr>}
+            <motion.tbody variants={stagger} initial="hidden" animate="show">
+              {loading && <tr><td colSpan={6}><SkeletonRows rows={5} columns={6} /></td></tr>}
               {!loading && logs.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center" style={{ color: 'var(--muted)' }}>Hozircha harakatlar yo'q</td></tr>}
               {!loading && logs.slice(0, 12).map((log) => (
-                <tr key={log.id} className="border-b last:border-0" style={{ borderColor: 'var(--border)' }}>
-                  <td className="px-4 py-3 whitespace-nowrap" style={{ color: 'var(--muted)' }}>{formatTime(log.timestamp)}</td>
+                <motion.tr key={log.id} variants={item} className="border-b last:border-0 hover:glow-accent" style={{ borderColor: 'var(--border)' }}>
+                  <td className="px-4 py-3 whitespace-nowrap sticky-first-col" style={{ color: 'var(--muted)' }}>{formatTime(log.timestamp)}</td>
                   <td className="px-4 py-3 font-medium" style={{ color: 'var(--text)' }}>{log.user || 'admin'}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white" style={{ background: actionColors[log.actionType] || '#7b8aa0' }}>
@@ -256,23 +240,23 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
                   <td className="px-4 py-3" style={{ color: 'var(--muted)' }}>{log.targetDb || '-'}</td>
                   <td className="px-4 py-3" style={{ color: 'var(--muted)' }}>{log.targetTable || '-'}</td>
                   <td className="px-4 py-3" style={{ color: 'var(--muted)' }}>{log.details || '-'}</td>
-                </tr>
+                </motion.tr>
               ))}
-            </tbody>
+            </motion.tbody>
           </table>
         </div>
       </div>
 
       <ModalShell open={showDbModal} onClose={() => setShowDbModal(false)} title="Ma'lumotlar bazalari tafsiloti" subtitle="Barcha bazalar, hajmi va jadvallar soni">
         <div className="overflow-auto rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
-          <table className="w-full text-sm min-w-[700px]">
+          <table className="w-full text-sm min-w-[700px] lg:min-w-0">
             <thead><tr className="text-left border-b" style={{ color:'var(--muted)', borderColor:'var(--border)' }}>
-              <th className="px-4 py-3">Nomi</th><th className="px-4 py-3">Jadvallar</th><th className="px-4 py-3">Hajmi (MB)</th><th className="px-4 py-3">Kodirovka</th><th className="px-4 py-3">Amal</th>
+              <th className="px-4 py-3 sticky-first-col">Nomi</th><th className="px-4 py-3">Jadvallar</th><th className="px-4 py-3">Hajmi (MB)</th><th className="px-4 py-3">Kodirovka</th><th className="px-4 py-3">Amal</th>
             </tr></thead>
             <tbody>
               {dbDetails.map(db => (
                 <tr key={db.name} className="border-b last:border-0" style={{ borderColor:'var(--border)' }}>
-                  <td className="px-4 py-3 font-semibold" style={{ color:'var(--text)' }}>{db.name}</td>
+                  <td className="px-4 py-3 font-semibold sticky-first-col" style={{ color:'var(--text)' }}>{db.name}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{db.tablesCount}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{db.sizeMb}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{db.charset}</td>
@@ -296,15 +280,15 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
           {!dbDetails.length && <button className="neo-btn px-3 py-2 text-sm" onClick={openDbDetails}>Bazalarni yuklash</button>}
         </div>
         <div className="overflow-auto rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
-          <table className="w-full text-sm min-w-[700px]">
+          <table className="w-full text-sm min-w-[700px] lg:min-w-0">
             <thead><tr className="text-left border-b" style={{ color:'var(--muted)', borderColor:'var(--border)' }}>
-              <th className="px-4 py-3">Jadval</th><th className="px-4 py-3">Qatorlar (aniq)</th><th className="px-4 py-3">Engine</th><th className="px-4 py-3">Hajmi (MB)</th><th className="px-4 py-3">Amal</th>
+              <th className="px-4 py-3 sticky-first-col">Jadval</th><th className="px-4 py-3">Qatorlar (aniq)</th><th className="px-4 py-3">Engine</th><th className="px-4 py-3">Hajmi (MB)</th><th className="px-4 py-3">Amal</th>
             </tr></thead>
             <tbody>
               {loadingTables && <tr><td colSpan={5} className="px-4 py-8 text-center" style={{ color:'var(--muted)' }}>Yuklanmoqda...</td></tr>}
               {!loadingTables && tablesOverview.map(t => (
                 <tr key={t.name} className="border-b last:border-0" style={{ borderColor:'var(--border)' }}>
-                  <td className="px-4 py-3 font-semibold" style={{ color:'var(--text)' }}>{t.name}</td>
+                  <td className="px-4 py-3 font-semibold sticky-first-col" style={{ color:'var(--text)' }}>{t.name}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{t.rowCount}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{t.engine}</td>
                   <td className="px-4 py-3" style={{ color:'var(--muted)' }}>{t.sizeMb}</td>
@@ -317,7 +301,7 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
         </div>
       </ModalShell>
 
-      <ModalShell open={showLogsModal} onClose={() => setShowLogsModal(false)} title="Harakatlar tahlili" subtitle="Amallar bo'yicha guruhlangan hisobot" wide>
+      <ModalShell open={showLogsModal} onClose={() => setShowLogsModal(false)} title="Harakatlar tahlili" subtitle="Amallar bo'yicha guruhlangan hisobot">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
           {[['CREATE','Yaratish','#27ae60'],['INSERT',"Qo'shish",'#3498db'],['UPDATE','Yangilash','#f39c12'],['DELETE',"O'chirish",'#e74c3c'],['QUERY',"So'rov",'#4a7cf7']].map(([k,label,c]) => (
             <button key={k} onClick={() => setLogFilter(k)} className="neo-card p-4 text-left">
@@ -327,9 +311,9 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
           ))}
         </div>
         <div className="flex gap-3 mb-4 flex-wrap">
-          <div className="relative flex-1 min-w-[220px]">
-            <Filter size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color:'var(--muted)' }} />
-            <input className="neo-input pl-9" placeholder="Qidirish (user, baza, tafsilot)..." value={logSearch} onChange={e=>setLogSearch(e.target.value)} />
+          <div className="relative flex items-center flex-1 min-w-[220px]">
+            <Filter size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 z-10" />
+            <input className="neo-input pl-11 pr-4" placeholder="Qidirish (user, baza, tafsilot)..." value={logSearch} onChange={e=>setLogSearch(e.target.value)} />
           </div>
           <select className="neo-input max-w-[200px]" value={logFilter} onChange={e=>setLogFilter(e.target.value)}>
             <option value="ALL">Barchasi</option>
@@ -341,14 +325,14 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
           </select>
         </div>
         <div className="overflow-auto rounded-xl max-h-[50vh]" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
-          <table className="w-full text-sm min-w-[800px]">
+          <table className="w-full text-sm min-w-[800px] lg:min-w-0">
             <thead><tr className="text-left border-b" style={{ color:'var(--muted)', borderColor:'var(--border)' }}>
-              <th className="px-4 py-3">Vaqt</th><th className="px-4 py-3">Foydalanuvchi</th><th className="px-4 py-3">Amal</th><th className="px-4 py-3">Baza</th><th className="px-4 py-3">Tafsilot</th>
+              <th className="px-4 py-3 sticky-first-col">Vaqt</th><th className="px-4 py-3">Foydalanuvchi</th><th className="px-4 py-3">Amal</th><th className="px-4 py-3">Baza</th><th className="px-4 py-3">Tafsilot</th>
             </tr></thead>
             <tbody>
               {filteredLogs.map(log => (
                 <tr key={log.id} className="border-b last:border-0" style={{ borderColor:'var(--border)' }}>
-                  <td className="px-4 py-2 whitespace-nowrap" style={{ color:'var(--muted)' }}>{formatTime(log.timestamp)}</td>
+                  <td className="px-4 py-2 whitespace-nowrap sticky-first-col" style={{ color:'var(--muted)' }}>{formatTime(log.timestamp)}</td>
                   <td className="px-4 py-2" style={{ color:'var(--text)' }}>{log.user}</td>
                   <td className="px-4 py-2"><span className="px-2 py-1 rounded-full text-xs text-white" style={{ background: actionColors[log.actionType] || '#7b8aa0' }}>{actionLabels[log.actionType] || log.actionType}</span></td>
                   <td className="px-4 py-2" style={{ color:'var(--muted)' }}>{log.targetDb}</td>
@@ -361,7 +345,7 @@ export default function ActivityDashboard({ onOpenDatabases, selectedDb, onOpenD
         </div>
       </ModalShell>
 
-      <ModalShell open={showFnModal} onClose={() => setShowFnModal(false)} title="SQL Funksiyalar va Protseduralar" subtitle="Mavjud funksiyalarni ko'rish, sinash va yangisini yaratish" wide>
+      <ModalShell open={showFnModal} onClose={() => setShowFnModal(false)} title="SQL Funksiyalar va Protseduralar" subtitle="Mavjud funksiyalarni ko'rish, sinash va yangisini yaratish">
         <div className="flex items-end gap-3 mb-5 flex-wrap">
           <div>
             <label className="block text-sm mb-1" style={{ color:'var(--muted)' }}>Baza</label>

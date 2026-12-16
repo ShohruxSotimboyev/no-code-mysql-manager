@@ -112,11 +112,11 @@ export default function VisualQueryBuilder({ db, onBack }) {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-start gap-3">
-          <button onClick={onBack} className="neo-btn p-2.5 mt-1 text-[#4a5568]"><ArrowLeft size={18} /></button>
+          <button onClick={onBack} className="neo-btn p-2.5 mt-1 vq-text"><ArrowLeft size={18} /></button>
           <div>
-            <div className="flex items-center gap-2 text-sm text-[#7b8aa0] mb-1"><Database size={13} /> {db}</div>
-            <h2 className="text-2xl font-bold text-[#2d3748]">Vizual so'rov yaratuvchi</h2>
-            <p className="text-[#7b8aa0] mt-1">SQL yozmasdan turib so'rov tuzing, filtrlang va jadvallarni ulang</p>
+            <div className="flex items-center gap-2 text-sm vq-muted mb-1"><Database size={13} /> {db}</div>
+            <h2 className="text-2xl font-bold vq-text">Vizual so'rov yaratuvchi</h2>
+            <p className="vq-muted mt-1">SQL yozmasdan turib so'rov tuzing, filtrlang va jadvallarni ulang</p>
           </div>
         </div>
         <button onClick={runQuery} disabled={running || !table} className="neo-btn neo-btn-primary px-5 py-2.5 flex items-center gap-2 font-semibold disabled:opacity-60">
@@ -124,16 +124,16 @@ export default function VisualQueryBuilder({ db, onBack }) {
         </button>
       </div>
 
-      {error && <div className="p-4 rounded-xl bg-[#fdecea] text-[#c0392b]">{error}</div>}
+      {error && <div className="p-4 rounded-xl" style={{ color: 'var(--danger)', background: 'rgba(220,38,38,0.08)', border: '1px solid var(--border)' }}>{error}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="xl:col-span-1 space-y-5">
           <div className="neo-card p-5">
             <div className="flex items-center gap-2 mb-4">
-              <Table2 size={18} className="text-[#4a7cf7]" />
-              <h3 className="font-semibold text-[#2d3748]">1. Jadval tanlash</h3>
+              <Table2 size={18} className="vq-accent" />
+              <h3 className="font-semibold vq-text">1. Jadval tanlash</h3>
             </div>
-            <label className="block text-sm text-[#6b7a90] mb-2">Asosiy jadval</label>
+            <label className="block text-sm vq-muted mb-2">Asosiy jadval</label>
             <select className="neo-input" value={table} onChange={e => setTable(e.target.value)} disabled={loadingSchema}>
               <option value="">{loadingSchema ? 'Yuklanmoqda...' : 'Jadvalni tanlang'}</option>
               {schema.tables.map(t => <option key={t} value={t}>{t}</option>)}
@@ -141,18 +141,18 @@ export default function VisualQueryBuilder({ db, onBack }) {
             {table && baseColumns.length > 0 && (
               <div className="mt-4">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm text-[#6b7a90]">Ustunlar (tanlanmasa hammasi)</label>
+                  <label className="text-sm vq-muted">Ustunlar (tanlanmasa hammasi)</label>
                   <div className="flex gap-2 text-xs">
-                    <button type="button" className="text-[#4a7cf7]" onClick={() => setSelectedCols(baseColumns.map(c => c.name))}>Hammasi</button>
-                    <button type="button" className="text-[#7b8aa0]" onClick={() => setSelectedCols([])}>Tozalash</button>
+                    <button type="button" className="vq-accent" onClick={() => setSelectedCols(baseColumns.map(c => c.name))}>Hammasi</button>
+                    <button type="button" className="vq-muted" onClick={() => setSelectedCols([])}>Tozalash</button>
                   </div>
                 </div>
                 <div className="max-h-52 overflow-auto pr-1 space-y-2 scrollbar-thin">
                   {baseColumns.map(c => (
-                    <label key={c.name} className="flex items-center gap-2 text-sm text-[#4a5568] cursor-pointer">
-                      <input type="checkbox" className="accent-[#4a7cf7]" checked={selectedCols.includes(c.name)} onChange={() => toggleCol(c.name)} />
+                    <label key={c.name} className="flex items-center gap-2 text-sm vq-text cursor-pointer">
+                      <input type="checkbox" className="accent-[var(--accent)]" checked={selectedCols.includes(c.name)} onChange={() => toggleCol(c.name)} />
                       <span className="truncate">{c.name}</span>
-                      <span className="text-[10px] text-[#9aa6b5] ml-auto">{c.type}</span>
+                      <span className="text-[10px] vq-muted ml-auto">{c.type}</span>
                     </label>
                   ))}
                 </div>
@@ -162,12 +162,12 @@ export default function VisualQueryBuilder({ db, onBack }) {
 
           <div className="neo-card p-5">
             <div className="flex items-center gap-2 mb-4">
-              <SearchCode size={18} className="text-[#4a7cf7]" />
-              <h3 className="font-semibold text-[#2d3748]">3. Saralash va guruhlash</h3>
+              <SearchCode size={18} className="vq-accent" />
+              <h3 className="font-semibold vq-text">3. Saralash va guruhlash</h3>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm text-[#6b7a90] mb-1.5">Saralash (ORDER BY)</label>
+                <label className="block text-sm vq-muted mb-1.5">Saralash (ORDER BY)</label>
                 <select className="neo-input" value={orderBy} onChange={e => setOrderBy(e.target.value)}>
                   <option value="">Tanlanmagan</option>
                   {(allColumnOptions.length > 0 ? allColumnOptions : baseColumns.map(c => ({ value: c.name, label: c.name }))).map(c => (
@@ -176,14 +176,14 @@ export default function VisualQueryBuilder({ db, onBack }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-[#6b7a90] mb-1.5">Yo'nalish</label>
+                <label className="block text-sm vq-muted mb-1.5">Yo'nalish</label>
                 <select className="neo-input" value={orderDir} onChange={e => setOrderDir(e.target.value)}>
                   <option value="ASC">O'sish bo'yicha (ASC)</option>
                   <option value="DESC">Kamayish bo'yicha (DESC)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-[#6b7a90] mb-1.5">Guruhlash (GROUP BY)</label>
+                <label className="block text-sm vq-muted mb-1.5">Guruhlash (GROUP BY)</label>
                 <select className="neo-input" value={groupBy} onChange={e => setGroupBy(e.target.value)}>
                   <option value="">Tanlanmagan</option>
                   {(allColumnOptions.length > 0 ? allColumnOptions : baseColumns.map(c => ({ value: c.name, label: c.name }))).map(c => (
@@ -192,7 +192,7 @@ export default function VisualQueryBuilder({ db, onBack }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-[#6b7a90] mb-1.5">Limit</label>
+                <label className="block text-sm vq-muted mb-1.5">Limit</label>
                 <input className="neo-input" type="number" min="1" max="200" value={limit} onChange={e => setLimit(e.target.value)} />
               </div>
             </div>
@@ -203,10 +203,10 @@ export default function VisualQueryBuilder({ db, onBack }) {
           <div className="neo-card p-5">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <div className="flex items-center gap-2">
-                <Filter size={18} className="text-[#4a7cf7]" />
-                <h3 className="font-semibold text-[#2d3748]">2. Filtrlar (WHERE)</h3>
+                <Filter size={18} className="vq-accent" />
+                <h3 className="font-semibold vq-text">2. Filtrlar (WHERE)</h3>
               </div>
-              <button onClick={addFilter} className="neo-btn px-3 py-2 text-sm text-[#4a7cf7] flex items-center gap-1.5"><Plus size={15} /> Filtr qo'shish</button>
+              <button onClick={addFilter} className="neo-btn px-3 py-2 text-sm vq-accent flex items-center gap-1.5"><Plus size={15} /> Filtr qo'shish</button>
             </div>
             <div className="space-y-3">
               {filters.map((f, i) => (
@@ -228,31 +228,31 @@ export default function VisualQueryBuilder({ db, onBack }) {
                     <input className="neo-input" placeholder={f.op === 'IN' ? "qiymat1,qiymat2" : "Qiymat"} value={f.value} onChange={e => setFilter(i, { value: e.target.value })} />
                   </div>
                   <div className="md:col-span-1 flex justify-end">
-                    <button onClick={() => removeFilter(i)} className="neo-btn p-2.5 text-[#e74c3c]"><Trash2 size={16} /></button>
+                    <button onClick={() => removeFilter(i)} className="neo-btn p-2.5 vq-danger"><Trash2 size={16} /></button>
                   </div>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-[#8a96a8] mt-3">Maslahat: IN operatorida qiymatlarni vergul bilan yozing (masalan: 1,2,3).</p>
+            <p className="text-xs vq-muted mt-3">Maslahat: IN operatorida qiymatlarni vergul bilan yozing (masalan: 1,2,3).</p>
           </div>
 
           <div className="neo-card p-5">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <div className="flex items-center gap-2">
-                <GitMerge size={18} className="text-[#4a7cf7]" />
-                <h3 className="font-semibold text-[#2d3748]">4. Jadvallarni ulash (JOIN)</h3>
+                <GitMerge size={18} className="vq-accent" />
+                <h3 className="font-semibold vq-text">4. Jadvallarni ulash (JOIN)</h3>
               </div>
-              <button onClick={addJoin} disabled={!table} className="neo-btn px-3 py-2 text-sm text-[#4a7cf7] flex items-center gap-1.5 disabled:opacity-50"><Plus size={15} /> JOIN qo'shish</button>
+              <button onClick={addJoin} disabled={!table} className="neo-btn px-3 py-2 text-sm vq-accent flex items-center gap-1.5 disabled:opacity-50"><Plus size={15} /> JOIN qo'shish</button>
             </div>
-            {joins.length === 0 && <p className="text-sm text-[#7b8aa0]">JOIN kerak bo'lmasa, bu qismni bo'sh qoldiring.</p>}
+            {joins.length === 0 && <p className="text-sm vq-muted">JOIN kerak bo'lmasa, bu qismni bo'sh qoldiring.</p>}
             <div className="space-y-4">
               {joins.map((j, i) => {
                 const joinCols = j.table && schema.schema[j.table] ? schema.schema[j.table] : [];
                 return (
-                  <div key={i} className="p-4 rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px #bec3c9, inset -3px -3px 6px #ffffff' }}>
+                  <div key={i} className="p-4 rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
                       <div className="md:col-span-2">
-                        <label className="block text-xs text-[#6b7a90] mb-1">Turi</label>
+                        <label className="block text-xs vq-muted mb-1">Turi</label>
                         <select className="neo-input" value={j.type} onChange={e => setJoin(i, { type: e.target.value })}>
                           <option value="INNER">INNER</option>
                           <option value="LEFT">LEFT</option>
@@ -260,14 +260,14 @@ export default function VisualQueryBuilder({ db, onBack }) {
                         </select>
                       </div>
                       <div className="md:col-span-3">
-                        <label className="block text-xs text-[#6b7a90] mb-1">Jadval</label>
+                        <label className="block text-xs vq-muted mb-1">Jadval</label>
                         <select className="neo-input" value={j.table} onChange={e => setJoin(i, { table: e.target.value, right: '' })}>
                           <option value="">Tanlang</option>
                           {availableTablesForJoin.map(t => <option key={t} value={t}>{t}</option>)}
                         </select>
                       </div>
                       <div className="md:col-span-3">
-                        <label className="block text-xs text-[#6b7a90] mb-1">Chap ustun</label>
+                        <label className="block text-xs vq-muted mb-1">Chap ustun</label>
                         <select className="neo-input" value={j.left} onChange={e => setJoin(i, { left: e.target.value })}>
                           <option value="">Tanlang</option>
                           {baseColumns.map(c => <option key={c.name} value={`${table}.${c.name}`}>{table}.{c.name}</option>)}
@@ -277,14 +277,14 @@ export default function VisualQueryBuilder({ db, onBack }) {
                         </select>
                       </div>
                       <div className="md:col-span-3">
-                        <label className="block text-xs text-[#6b7a90] mb-1">O'ng ustun</label>
+                        <label className="block text-xs vq-muted mb-1">O'ng ustun</label>
                         <select className="neo-input" value={j.right} onChange={e => setJoin(i, { right: e.target.value })}>
                           <option value="">Tanlang</option>
                           {joinCols.map(c => <option key={c.name} value={`${j.table}.${c.name}`}>{j.table}.{c.name}</option>)}
                         </select>
                       </div>
                       <div className="md:col-span-1 flex justify-end items-end">
-                        <button onClick={() => removeJoin(i)} className="neo-btn p-2.5 text-[#e74c3c] mt-5"><Trash2 size={16} /></button>
+                        <button onClick={() => removeJoin(i)} className="neo-btn p-2.5 vq-danger mt-5"><Trash2 size={16} /></button>
                       </div>
                     </div>
                   </div>
@@ -299,40 +299,40 @@ export default function VisualQueryBuilder({ db, onBack }) {
         <div className="neo-card p-5 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <h3 className="font-semibold text-[#2d3748] text-lg">Natija</h3>
-              <p className="text-sm text-[#7b8aa0]">{result.count} ta qator topildi</p>
+              <h3 className="font-semibold vq-text text-lg">Natija</h3>
+              <p className="text-sm vq-muted">{result.count} ta qator topildi</p>
             </div>
-            <button onClick={() => setShowSql(s => !s)} className="neo-btn px-4 py-2.5 flex items-center gap-2 text-[#4a5568]">
+            <button onClick={() => setShowSql(s => !s)} className="neo-btn px-4 py-2.5 flex items-center gap-2 vq-text">
               {showSql ? <EyeOff size={16} /> : <Eye size={16} />} {showSql ? 'SQLni yashirish' : "SQLni ko'rish"}
             </button>
           </div>
 
           {showSql && (
-            <div className="rounded-xl p-4 bg-[#2d3748] text-[#e2e8f0] overflow-auto">
-              <div className="text-xs uppercase tracking-wider text-[#a0aec0] mb-2">Yaratilgan SQL (Generated SQL Preview)</div>
+            <div className="rounded-xl p-4 vq-code overflow-auto scrollbar-thin">
+              <div className="text-xs uppercase tracking-wider vq-soft mb-2">Yaratilgan SQL (Generated SQL Preview)</div>
               <pre className="text-sm whitespace-pre-wrap break-words m-0"><code>{result.sql}</code></pre>
               {result.params && result.params.length > 0 && (
-                <div className="mt-3 text-xs text-[#a0aec0]">Parametrlar: {JSON.stringify(result.params)}</div>
+                <div className="mt-3 text-xs vq-soft">Parametrlar: {JSON.stringify(result.params)}</div>
               )}
             </div>
           )}
 
-          <div className="overflow-auto scrollbar-thin rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px #bec3c9, inset -3px -3px 6px #ffffff' }}>
-            <table className="w-full text-sm min-w-[600px]">
+          <div className="overflow-auto scrollbar-thin rounded-xl" style={{ boxShadow: 'inset 3px 3px 6px var(--inset-1), inset -3px -3px 6px var(--inset-2)' }}>
+            <table className="w-full text-sm min-w-[600px] lg:min-w-0">
               <thead>
-                <tr className="text-left text-[#5a6a80] border-b border-[#cfd5de]">
-                  {resultColumns.map(c => <th key={c} className="px-4 py-3 font-semibold">{c}</th>)}
+                <tr className="text-left vq-muted border-b vq-border">
+                  {resultColumns.map((c, i) => <th key={c} className={`px-4 py-3 font-semibold ${i === 0 ? 'sticky-first-col' : ''}`}>{c}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.length === 0 && (
-                  <tr><td colSpan={Math.max(1, resultColumns.length)} className="px-4 py-10 text-center text-[#7b8aa0]">Natija topilmadi</td></tr>
+                  <tr><td colSpan={Math.max(1, resultColumns.length)} className="px-4 py-10 text-center vq-muted">Natija topilmadi</td></tr>
                 )}
                 {result.rows.map((row, i) => (
-                  <tr key={i} className="border-b border-[#d7dce4] last:border-0 hover:bg-[#dce1e8]/50">
-                    {resultColumns.map(c => (
-                      <td key={c} className="px-4 py-3 text-[#2d3748]">
-                        {row[c] === null || row[c] === undefined ? <span className="text-[#a0aec0] italic">NULL</span> : String(row[c])}
+                  <tr key={i} className="border-b vq-border last:border-0 vq-row">
+                    {resultColumns.map((c, ci) => (
+                      <td key={c} className={`px-4 py-3 vq-text ${ci === 0 ? 'sticky-first-col' : ''}`}>
+                        {row[c] === null || row[c] === undefined ? <span className="vq-soft italic">NULL</span> : String(row[c])}
                       </td>
                     ))}
                   </tr>

@@ -7,11 +7,12 @@ const dbRoutes = require('./routes/databases');
 const tableRoutes = require('./routes/tables');
 const rowRoutes = require('./routes/rows');
 const queryRoutes = require('./routes/query');
+const studioRoutes = require('./routes/studio');
 const { testConnection } = require('./db');
 
 const app = express();
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '20mb' }));
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -24,6 +25,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/databases', authMiddleware, dbRoutes);
+app.use('/api/databases/:db/studio', authMiddleware, studioRoutes);
 app.use('/api/databases/:db/tables', authMiddleware, tableRoutes);
 app.use('/api/databases/:db/query', authMiddleware, queryRoutes);
 app.use('/api/databases/:db', authMiddleware, rowRoutes);

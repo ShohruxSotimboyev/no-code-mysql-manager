@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect } from 'react';
-import { X, PlusCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { PlusCircle } from 'lucide-react';
 import api from '../../services/api';
+import ModalShell from '../ui/ModalShell';
 
 export default function InsertRowModal({ open, db, table, columns, onClose, onInserted }) {
   const [form, setForm] = useState({});
@@ -24,7 +24,6 @@ export default function InsertRowModal({ open, db, table, columns, onClose, onIn
     setError('');
     setLoading(true);
     try {
-      // Omit empty auto-increment fields
       const data = {};
       columns.forEach(c => {
         const v = form[c.Field];
@@ -78,57 +77,45 @@ export default function InsertRowModal({ open, db, table, columns, onClose, onIn
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-[#0f172a]/40 backdrop-blur-[2px]" onClick={onClose} />
-          <motion.div initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden neo-surface flex flex-col">
-            <div className="p-6 border-b  flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl neo-flat flex items-center justify-center "><PlusCircle size={22} /></div>
-                <div>
-                  <h3 className="text-xl font-bold ">Yangi qator qo'shish</h3>
-                  <p className="text-sm ">"{table}" jadvaliga yangi ma'lumot kiriting</p>
-                </div>
-              </div>
-              <button onClick={onClose} className=" hover: p-1"><X size={22} /></button>
-            </div>
-
-            <form onSubmit={submit} className="flex-1 overflow-auto p-6 space-y-4">
-              {columns.length === 0 && <div className="">Ustunlar topilmadi.</div>}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {columns.map(col => {
-                  const isAi = (col.Extra || '').includes('auto_increment');
-                  return (
-                    <div key={col.Field} className={ (col.Type || '').toLowerCase().includes('text') ? 'md:col-span-2' : ''}>
-                      <label className="block text-sm font-medium  mb-1.5">
-                        {col.Field}
-                        {col.Key === 'PRI' && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-[#fff3cd] text-[#8a6d1d]">PK</span>}
-                        {isAi && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#e8f4fd] text-[#2c6fb0]">AUTO</span>}
-                        {col.Null === 'NO' && !isAi && <span className="ml-1 text-[#e74c3c]">*</span>}
-                      </label>
-                      {inputFor(col)}
-                      <p className="text-[11px]  mt-1">{col.Type}{isAi ? " — avtomatik to'ldiriladi" : ''}</p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {error && <div className="text-sm text-[#e74c3c]  rounded-xl px-4 py-3">{error}</div>}
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={onClose} className="neo-btn px-5 py-2.5 ">Bekor qilish</button>
-                <button type="submit" disabled={loading} className="neo-btn neo-btn-primary px-6 py-2.5 font-semibold">
-                  {loading ? "Qo'shilmoqda..." : "Qo'shish"}
-                </button>
-              </div>
-            </form>
-          </motion.div>
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title="Yangi qator qo'shish"
+      subtitle={`"${table}" jadvaliga yangi ma'lumot kiriting`}
+      footer={
+        <div className="flex flex-col sm:flex-row justify-end gap-3">
+          <button type="button" onClick={onClose} className="neo-btn px-5 py-2.5">Bekor qilish</button>
+          <button type="submit" form="insert-row-form" disabled={loading} className="neo-btn neo-btn-primary px-6 py-2.5 font-semibold">
+            {loading ? "Qo'shilmoqda..." : "Qo'shish"}
+          </button>
         </div>
-      )}
-    </AnimatePresence>
+      }
+    >
+      <form id="insert-row-form" onSubmit={submit} className="space-y-4">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-12 h-12 rounded-xl neo-flat flex items-center justify-center shrink-0" style={{ color: 'var(--success)' }}><PlusCircle size={22} /></div>
+          <p className="text-sm" style={{ color: 'var(--muted)' }}>"{table}" jadvaliga yangi ma'lumot kiriting</p>
+        </div>
+        {columns.length === 0 && <div style={{ color: 'var(--muted)' }}>Ustunlar topilmadi.</div>}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {columns.map(col => {
+            const isAi = (col.Extra || '').includes('auto_increment');
+            return (
+              <div key={col.Field} className={(col.Type || '').toLowerCase().includes('text') ? 'md:col-span-2' : ''}>
+                <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--muted)' }}>
+                  {col.Field}
+                  {col.Key === 'PRI' && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded" style={{ color: '#f59e0b', background: 'rgba(245,158,11,0.14)' }}>PK</span>}
+                  {isAi && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded" style={{ color: '#0ea5e9', background: 'rgba(14,165,233,0.14)' }}>AUTO</span>}
+                  {col.Null === 'NO' && !isAi && <span className="ml-1" style={{ color: 'var(--danger)' }}>*</span>}
+                </label>
+                {inputFor(col)}
+                <p className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>{col.Type}{isAi ? " — avtomatik to'ldiriladi" : ''}</p>
+              </div>
+            );
+          })}
+        </div>
+        {error && <div className="text-sm rounded-xl px-4 py-3" style={{ color: 'var(--danger)', background: 'rgba(220,38,38,0.08)' }}>{error}</div>}
+      </form>
+    </ModalShell>
   );
 }
-
